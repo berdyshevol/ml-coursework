@@ -17,3 +17,56 @@
 # display the values that the model got wrong
 
 # visualize the data using the confusion matrix
+
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+
+
+# display the shape of the data, target and target_names
+print(f"Data shape: {iris.data.shape}")
+print(f"Target shape: {iris.target.shape}")
+print(f"Target names: {iris.target_names}")
+
+from sklearn.model_selection import train_test_split
+
+data_train, data_test, target_train, target_test = train_test_split(
+    iris.data, iris.target, random_state=11
+    )
+
+
+from sklearn.neighbors import KNeighborsClassifier
+
+knn = KNeighborsClassifier()
+
+knn.fit(X=data_train, y=target_train) # this is where the model learns from the data
+
+predicted = knn.predict(X=data_test)
+
+expected = target_test
+print([iris.target_names[p] for p in predicted[:10]])
+print([iris.target_names[e] for e in expected[:10]])
+
+wrong = [(iris.target_names[p], iris.target_names[e]) for (p, e) in zip(predicted, expected) if p != e]
+print(f"Wrong predictions (predicted, expected): {wrong}")
+
+print(f"Score: {knn.score(X=data_test, y=target_test):.2%}")
+
+# visualize the data using the confusion matrix
+from sklearn.metrics import confusion_matrix
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+confusion = confusion_matrix(y_true=target_test, y_pred=predicted)
+
+print(f"\nConfusion matrix:\n{confusion}")
+
+
+confusion_df = pd.DataFrame(confusion, index=iris.target_names, columns=iris.target_names)
+figure = plt.figure(figsize=(7, 6))
+axes = sns.heatmap(confusion_df, annot=True, cmap=plt.cm.nipy_spectral_r, fmt="d")
+plt.xlabel("Predicted species")
+plt.ylabel("Expected species")
+plt.title("Iris Confusion Matrix")
+plt.show()
